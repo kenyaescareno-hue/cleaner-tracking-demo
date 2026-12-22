@@ -13,7 +13,7 @@ const page = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', '
 mkdirSync(join(out, 'project'), { recursive: true });
 
 // file, title, width, setup code run in the page before the snapshot
-const reset = `localStorage.clear();document.querySelector('[data-a=reset]').click();`;
+const reset = `localStorage.clear();document.querySelector('[data-a=reset]').click();document.querySelector('[data-a=setlang][data-l=en]').click();if(document.querySelector('[data-a=easy][aria-checked=true]'))document.querySelector('[data-a=easy]').click();`;
 const as = w => `{const s=document.getElementById('who');s.value='${w}';s.dispatchEvent(new Event('change',{bubbles:true}))}`;
 const SCREENS = [
   ['Office-schedule', 'Office: schedule', 1400, reset],
@@ -21,8 +21,9 @@ const SCREENS = [
   ['Office-client', 'Office: client with codes', 1400, reset + `document.querySelector('[data-a=go][data-v=clients]').click();document.querySelector('[data-a=client][data-id=k1]').click();`],
   ['Cleaner-list', 'Cleaner phone: my cleans', 390, reset + as('c1')],
   ['Cleaner-clean', 'Cleaner phone: a clean', 390, reset + as('c1') + `document.querySelector('.cv [data-a=open]').click();`],
-  ['Cleaner-clean-es-easy', 'Cleaner phone: Spanish + easy reading', 390, reset + as('c1') + `document.querySelector('.cv [data-a=open]').click();document.querySelector('[data-a=lang]').click();document.querySelector('[data-a=easy]').click();`],
+  ['Cleaner-clean-es-easy', 'Cleaner phone: Spanish + easy reading', 390, reset + as('c1') + `document.querySelector('.cv [data-a=open]').click();document.querySelector('[data-a=setlang][data-l=es]').click();document.querySelector('[data-a=easy]').click();`],
   ['Cleaner-notifications', 'Cleaner phone: notifications', 390, reset + as('c1') + `document.querySelector('[data-a=inbox]').click();`],
+  ['Cleaner-moveout-pdf', 'Cleaner phone: 2-day move-out with client PDF', 390, reset + as('c0') + `[...document.querySelectorAll('.jr')].find(x=>x.innerText.includes('Whitlock')).click();`],
   ['Tour-language', 'First visit: pick a language', 390, reset + as('c1'), '?tour=c0'],
   ['Tour-step', 'First visit: tutorial step', 390, reset + as('c1'), '?tour=c2'],
   ['Tour-office', 'First visit: office tutorial', 1400, reset, '?tour=o2'],
