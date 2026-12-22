@@ -490,8 +490,16 @@ const shrink=async f=>{const u=URL.createObjectURL(f);try{const i=new Image();i.
 const lib=()=>window.pdfjsLib?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=r;s.onerror=x;document.head.append(s)});
 function addFile(f){if(f.size>2e6)return err('That file is over 2 MB. This demo keeps files in the browser, so it can only hold small ones.');const r=new FileReader(),d=D;r.onload=()=>{const k=id();(S.files??={})[k]={name:f.name,type:f.type,data:r.result};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){delete S.files[k];return err('This browser is out of room for files. Try a smaller one.')}if(D!=d)return;D.files=[...(D.files||[]),k];form('job',D)};r.readAsDataURL(f)}
 const toBill=()=>S.jobs.filter(x=>x.done&&!x.inv.sent).sort(byT),enD=(d,o={month:'long',day:'numeric',year:'numeric'})=>dt(d).toLocaleDateString('en-US',o),
-reqMsg=j=>{const c=cl(j.client),b=S.biz,nm=c.name+(j.ref?' ('+j.ref+')':''),tot=usd(r2(charge(j))),when=N(j.days)>1?enD(j.date,{month:'long',day:'numeric'})+' to '+enD(last(j)):enD(j.date),hrs=r2(billed(j));
- return{sub:`Invoice ${j.inv.no}: ${TY[j.type]}, ${nm}`,msg:['Hello,','',`Here is the invoice for our cleaning at ${nm}.`,'',`Clean: ${TY[j.type]}`,`Date: ${when}`,c.addr&&`Address: ${c.addr}`,j.mode=='hourly'?`Time: ${hrs} cleaner hour${hrs==1?'':'s'} at ${usd(N(j.price))} an hour`:`Flat rate: ${tot}`,`Total due: ${tot}`,`Invoice number: ${j.inv.no}`,'',b.terms,b.terms&&'','Thank you,',b.name,[b.phone,b.email].filter(Boolean).join(', ')].filter(x=>x!=null&&x!==false&&x!==undefined).join('\n').replace(/\n{3,}/g,'\n\n').trim()}},
+reqMsg=j=>{const c=cl(j.client),B=S.biz,tot=usd(r2(charge(j))),md=N(j.days)>1,
+ kind={deep:'deep clean',air:'turnover clean',res:'cleaning'}[j.type]||'cleaning',
+ place=(c.addr||c.name)+(j.ref?' ('+j.ref+')':''),
+ e2=dt(last(j)).getMonth()==dt(j.date).getMonth()?dt(last(j)).getDate():enD(last(j),{month:'long',day:'numeric'}),
+ when=enD(j.date,{month:'long',day:'numeric'})+(md?(N(j.days)==2?' and ':' to ')+e2:''),
+ m=Math.round(billed(j)*60),hrs=Math.floor(m/60)+' hour'+(Math.floor(m/60)==1?'':'s')+(m%60?' and '+(m%60)+' minutes':''),
+ team=j.crew.filter(x=>x!=j.sup).length>1?'Our team worked':'We worked',
+ line=j.mode=='hourly'?`${team} a total of ${hrs}, at ${usd(N(j.price))} an hour, which comes to ${tot}.`:`The total is ${tot}.`,
+ sub=`Invoice ${j.inv.no} for your ${kind} on ${enD(j.date,{month:'short',day:'numeric'})}${j.ref?' ('+j.ref+')':''}`;
+ return{sub,msg:['Hi there,','',`Thank you for having us! Here's the invoice for the ${kind} at ${place} on ${when}. ${line}`,'',`Invoice number: ${j.inv.no}`+(B.terms?'\n'+B.terms:''),'','Thanks so much!',B.name,[B.phone,B.email].filter(Boolean).join(', ')].join('\n').trim()}},
 reqH=()=>{const c=cl(jb(D.id).client),e=encodeURIComponent;return{mail:'mailto:'+e(c.email||'')+'?subject='+e(D.sub)+'&body='+e(D.msg),sms:'sms:'+(c.phone||'').replace(/[^\d+]/g,'')+'?&body='+e(D.msg)}},
 reqLinks=()=>{const r=reqH();$('rq-mail').href=r.mail;if($('rq-sms'))$('rq-sms').href=r.sms},
 URLS={},fileURL=k=>{const f=S.files?.[k];if(!f)return'';if(URLS[k])return URLS[k];const b=atob(f.data.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URLS[k]=URL.createObjectURL(new Blob([u],{type:f.type||'application/pdf'}))};
