@@ -20,6 +20,7 @@ const SCREENS = [
   ['Office-pay', 'Office: team pay', 1400, reset + `document.querySelector('[data-a=go][data-v=team]').click();`],
   ['Office-client', 'Office: client with codes', 1400, reset + `document.querySelector('[data-a=go][data-v=clients]').click();document.querySelector('[data-a=client][data-id=k1]').click();`],
   ['Office-request', 'Office: request payment (auto-filled)', 1400, reset + `document.querySelector('[data-a=go][data-v=invoices]').click();[...document.querySelectorAll('tbody tr')].find(r=>r.innerText.includes('R0432')).querySelector('[data-a=req]').click();`],
+  ['Office-report-send', 'Office: send a cleaner report to the client', 1400, reset + `document.querySelector('[data-a=go][data-v=reports]').click();document.querySelector('.rep [data-a=rsend]').click();`],
   ['Cleaner-list', 'Cleaner phone: my cleans', 390, reset + as('c1')],
   ['Cleaner-clean', 'Cleaner phone: a clean', 390, reset + as('c1') + `document.querySelector('.cv [data-a=open]').click();`],
   ['Cleaner-clean-es-easy', 'Cleaner phone: Spanish + easy reading', 390, reset + as('c1') + `document.querySelector('.cv [data-a=open]').click();document.querySelector('[data-a=setlang][data-l=es]').click();document.querySelector('[data-a=easy]').click();`],
