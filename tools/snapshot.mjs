@@ -23,12 +23,15 @@ const SCREENS = [
   ['Cleaner-clean', 'Cleaner phone: a clean', 390, reset + as('c1') + `document.querySelector('.cv [data-a=open]').click();`],
   ['Cleaner-clean-es-easy', 'Cleaner phone: Spanish + easy reading', 390, reset + as('c1') + `document.querySelector('.cv [data-a=open]').click();document.querySelector('[data-a=lang]').click();document.querySelector('[data-a=easy]').click();`],
   ['Cleaner-notifications', 'Cleaner phone: notifications', 390, reset + as('c1') + `document.querySelector('[data-a=inbox]').click();`],
+  ['Tour-language', 'First visit: pick a language', 390, reset + as('c1'), '?tour=c0'],
+  ['Tour-step', 'First visit: tutorial step', 390, reset + as('c1'), '?tour=c2'],
+  ['Tour-office', 'First visit: office tutorial', 1400, reset, '?tour=o2'],
 ];
 
 const grab = `(()=>{document.getElementById('toast').classList.add('hide');
  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\\n');
  const d=document.getElementById('dlg'),dl=d.open?'<div style="position: absolute; inset: 0; background: #0a1030b0"></div>'+d.outerHTML.replace('<dialog','<dialog style="position: absolute; top: 60px; left: 0; right: 0; margin: auto"'):'';
- const html=document.getElementById('demo').outerHTML+document.getElementById('app').outerHTML+dl;
+ const tr=document.getElementById('tour'),html=document.getElementById('demo').outerHTML+document.getElementById('app').outerHTML+dl+(tr.classList.contains('hide')?'':tr.outerHTML.replace('id="tour"','id="tour" style="position: absolute"'));
  return {css,html,h:Math.max(document.documentElement.scrollHeight,d.open?d.offsetHeight+120:0)}})()`;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -41,9 +44,9 @@ ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend[m.id]) { pe
 const send = (method, params = {}) => new Promise(r => { const id = ++n; pend[id] = r; ws.send(JSON.stringify({ id, method, params })); });
 await send('Runtime.enable');
 const esc = s => s.replace(/\{\{/g, '{ {');
-for (const [file, title, w, setup] of SCREENS) {
+for (const [file, title, w, setup, q = '?notour'] of SCREENS) {
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 600 });
-  await send('Page.navigate', { url: page }); await sleep(1200);
+  await send('Page.navigate', { url: page + q }); await sleep(1200);
   await send('Runtime.evaluate', { expression: `{${setup}}` }); await sleep(400);
   const r = (await send('Runtime.evaluate', { expression: grab, returnByValue: true })).result.result.value;
   const h = Math.ceil(r.h);
